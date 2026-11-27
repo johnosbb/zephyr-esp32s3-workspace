@@ -23,7 +23,7 @@ static const struct device *const i2c0_dev = DEVICE_DT_GET(DT_NODELABEL(i2c0));
 static const struct device *const display = DEVICE_DT_GET(DT_CHOSEN(zephyr_display));
 static const struct device *const sht40 = DEVICE_DT_GET(DT_NODELABEL(sht4x_0));
 static const struct spi_dt_spec mcp3008 =
-	SPI_DT_SPEC_GET(DT_NODELABEL(mcp3008), SPI_WORD_SET(8) | SPI_TRANSFER_MSB, 0);
+	SPI_DT_SPEC_GET(DT_NODELABEL(mcp3008), SPI_WORD_SET(8) | SPI_TRANSFER_MSB);
 
 static const struct gpio_dt_spec led0 = GPIO_DT_SPEC_GET(DT_ALIAS(led0), gpios);
 static const struct gpio_dt_spec led1 = GPIO_DT_SPEC_GET(DT_ALIAS(led1), gpios);

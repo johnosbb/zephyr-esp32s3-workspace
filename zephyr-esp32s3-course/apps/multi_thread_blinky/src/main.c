@@ -25,7 +25,7 @@ struct blink_ctx {
  *
  * 2048 bytes per thread, not 1024: each blink thread calls LOG_INF() every
  * iteration, and on Xtensa (ESP32-S3) register-window spills plus the logging
- * format path could push stack usage past 1 KB. A 1 KB stack may overflow here - the
+ * format path push stack usage past 1 KB. A 1 KB stack overflows here - the
  * classic "LED blinks once, then the thread faults" symptom. Stack usage also
  * varies with the Zephyr SDK / GCC version, so leave generous headroom.
  */

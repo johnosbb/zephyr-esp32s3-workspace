@@ -9,12 +9,20 @@ manifest:
   projects:
     - name: zephyr
       remote: zephyrproject-rtos
-      revision: v4.0.0
+      # zephyr-v4.4 track. The main branch stays on v4.0.0.
+      # v4.4.2 needs Zephyr SDK 1.0.1 (see zephyr/SDK_VERSION).
+      revision: v4.4.2
       import:
         name-allowlist:
           - hal_espressif
           - cmsis
           - mbedtls
+          # Mbed TLS 4 keeps its crypto code in a separate project
+          - tf-psa-crypto
           - segger
+          - lvgl
+          - mcuboot
+          - zcbor
+          # tinycrypt was removed from Zephyr after v4.0
 
   group-filter: [-optional]

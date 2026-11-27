@@ -33,8 +33,7 @@ static const struct gpio_dt_spec led1 = GPIO_DT_SPEC_GET(LED1_NODE, gpios);
 static const struct device *const sht40 = DEVICE_DT_GET(DT_NODELABEL(sht4x_0));
 static const struct spi_dt_spec mcp3008 = SPI_DT_SPEC_GET(
 	DT_NODELABEL(mcp3008),
-	SPI_OP_MODE_MASTER | SPI_WORD_SET(8) | SPI_TRANSFER_MSB,
-	0);
+	SPI_OP_MODE_MASTER | SPI_WORD_SET(8) | SPI_TRANSFER_MSB);
 
 static const uint8_t index_html[] =
 "<!doctype html>\n"
@@ -176,7 +175,7 @@ static struct http_resource_detail_static index_html_resource_detail = {
 };
 
 static uint16_t web_port = HTTP_PORT;
-HTTP_SERVICE_DEFINE(web_controller_service, NULL, &web_port, 1, 10, NULL);
+HTTP_SERVICE_DEFINE(web_controller_service, NULL, &web_port, 1, 10, NULL, NULL, NULL);
 
 HTTP_RESOURCE_DEFINE(index_html_resource, web_controller_service, "/",
 		     &index_html_resource_detail);
@@ -253,13 +252,13 @@ static int read_adc_all(uint16_t *values, size_t count)
 	return 0;
 }
 
-static int telemetry_handler(struct http_client_ctx *client, enum http_data_status status,
-			     uint8_t *buffer, size_t len, struct http_response_ctx *response_ctx,
-			     void *user_data)
+static int telemetry_handler(struct http_client_ctx *client,
+			     enum http_transaction_status status,
+			     const struct http_request_ctx *request_ctx,
+			     struct http_response_ctx *response_ctx, void *user_data)
 {
 	ARG_UNUSED(client);
-	ARG_UNUSED(buffer);
-	ARG_UNUSED(len);
+	ARG_UNUSED(request_ctx);
 	ARG_UNUSED(user_data);
 
 	static char body[256];
@@ -268,7 +267,7 @@ static int telemetry_handler(struct http_client_ctx *client, enum http_data_stat
 	uint16_t adc[ADC_CHANNELS] = { 0 };
 	int ret;
 
-	if (status != HTTP_SERVER_DATA_FINAL) {
+	if (status != HTTP_SERVER_REQUEST_DATA_FINAL) {
 		return 0;
 	}
 
@@ -315,9 +314,9 @@ static struct http_resource_detail_dynamic telemetry_resource_detail = {
 	.user_data = NULL,
 };
 
-static int led_handler(struct http_client_ctx *client, enum http_data_status status,
-		       uint8_t *buffer, size_t len, struct http_response_ctx *response_ctx,
-		       void *user_data)
+static int led_handler(struct http_client_ctx *client, enum http_transaction_status status,
+		       const struct http_request_ctx *request_ctx,
+		       struct http_response_ctx *response_ctx, void *user_data)
 {
 	ARG_UNUSED(client);
 	ARG_UNUSED(user_data);
@@ -327,20 +326,21 @@ static int led_handler(struct http_client_ctx *client, enum http_data_status sta
 	struct led_command cmd;
 	int ret;
 
-	if (status == HTTP_SERVER_DATA_ABORTED) {
+	if (status == HTTP_SERVER_TRANSACTION_ABORTED ||
+	    status == HTTP_SERVER_TRANSACTION_COMPLETE) {
 		cursor = 0;
 		return 0;
 	}
 
-	if (len + cursor > sizeof(post_buf)) {
+	if (request_ctx->data_len + cursor > sizeof(post_buf)) {
 		cursor = 0;
 		return -ENOMEM;
 	}
 
-	memcpy(post_buf + cursor, buffer, len);
-	cursor += len;
+	memcpy(post_buf + cursor, request_ctx->data, request_ctx->data_len);
+	cursor += request_ctx->data_len;
 
-	if (status == HTTP_SERVER_DATA_FINAL) {
+	if (status == HTTP_SERVER_REQUEST_DATA_FINAL) {
 		ret = json_obj_parse(post_buf, cursor, led_command_descr,
 				     ARRAY_SIZE(led_command_descr), &cmd);
 		cursor = 0;
@@ -381,7 +381,7 @@ HTTP_RESOURCE_DEFINE(led_resource, web_controller_service, "/api/led",
 		     &led_resource_detail);
 
 static void wifi_event_handler(struct net_mgmt_event_callback *cb,
-			       uint32_t mgmt_event, struct net_if *iface)
+			       uint64_t mgmt_event, struct net_if *iface)
 {
 	const struct wifi_status *status = cb->info;
 
@@ -401,7 +401,7 @@ static void wifi_event_handler(struct net_mgmt_event_callback *cb,
 }
 
 static void ipv4_event_handler(struct net_mgmt_event_callback *cb,
-			       uint32_t mgmt_event, struct net_if *iface)
+			       uint64_t mgmt_event, struct net_if *iface)
 {
 	char addr_buf[NET_IPV4_ADDR_LEN];
 

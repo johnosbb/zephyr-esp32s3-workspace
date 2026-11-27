@@ -135,7 +135,7 @@ static struct http_resource_detail_static index_html_resource_detail = {
 };
 
 static uint16_t web_port = HTTP_PORT;
-HTTP_SERVICE_DEFINE(zephyr_web_service, NULL, &web_port, 1, 10, NULL);
+HTTP_SERVICE_DEFINE(zephyr_web_service, NULL, &web_port, 1, 10, NULL, NULL, NULL);
 
 HTTP_RESOURCE_DEFINE(index_html_resource, zephyr_web_service, "/",
 		     &index_html_resource_detail);
@@ -143,7 +143,7 @@ HTTP_RESOURCE_DEFINE(index_html_resource_alias, zephyr_web_service, "/index.html
 		     &index_html_resource_detail);
 
 static void wifi_event_handler(struct net_mgmt_event_callback *cb,
-			       uint32_t mgmt_event, struct net_if *iface)
+			       uint64_t mgmt_event, struct net_if *iface)
 {
 	const struct wifi_status *status = cb->info;
 
@@ -163,7 +163,7 @@ static void wifi_event_handler(struct net_mgmt_event_callback *cb,
 }
 
 static void ipv4_event_handler(struct net_mgmt_event_callback *cb,
-			       uint32_t mgmt_event, struct net_if *iface)
+			       uint64_t mgmt_event, struct net_if *iface)
 {
 	char addr_buf[NET_IPV4_ADDR_LEN];
 

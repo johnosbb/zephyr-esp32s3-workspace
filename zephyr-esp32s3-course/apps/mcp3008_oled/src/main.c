@@ -15,8 +15,7 @@ LOG_MODULE_REGISTER(mcp3008_oled, LOG_LEVEL_INF);
 static const struct device *const display = DEVICE_DT_GET(DT_CHOSEN(zephyr_display));
 static const struct spi_dt_spec mcp3008 = SPI_DT_SPEC_GET(
 	DT_NODELABEL(mcp3008),
-	SPI_OP_MODE_MASTER | SPI_WORD_SET(8) | SPI_TRANSFER_MSB,
-	0);
+	SPI_OP_MODE_MASTER | SPI_WORD_SET(8) | SPI_TRANSFER_MSB);
 static const struct gpio_dt_spec button = GPIO_DT_SPEC_GET(DT_ALIAS(sw0), gpios);
 
 static bool cfb_ready;

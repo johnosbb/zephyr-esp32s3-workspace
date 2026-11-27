@@ -1,26 +1,59 @@
 # Development Environment Setup
 
-
-
-<a href="https://www.udemy.com/course/zephyr-rtos-in-practice/?referralCode=0556AD4263382B85DA28">
-  <img src="https://github.com/user-attachments/assets/17075545-ecb8-49ec-af17-ea1d80bb9696" 
-       width="1092" 
-       height="802" 
-       alt="Zephyr RTOS in Practice Udemy Course">
-</a>
-
----
-
 This course uses **Zephyr**, **west**, and a **Python virtual environment**.  
 The setup is designed so that students can get started with minimal effort.
+
+> **This is the Zephyr v4.4 track** (Zephyr v4.4.2, Zephyr SDK 1.0.1). It lives on the `zephyr-v4.4` branch, so clone with `-b zephyr-v4.4` as shown below. A plain `git clone` without `-b` gives you the `main` branch, which is the Zephyr v4.0 track.
 
 ---
 
 ## Overview of the Environment
 
-The workspace root is the GitHub repo (zephyr-esp32s3-workspace), and inside it the zephyr-esp32s3-course directory contains the manifest (west.yml) and all course material. The bootstrap script creates a Python virtual environment, installs west, initializes the workspace using west init -l zephyr-esp32s3-course, and downloads Zephyr and its modules into the workspace. This structure means students can simply clone the repo, run the bootstrap script, and have a full Zephyr environment created automatically.
+The repo you clone (zephyr-esp32s3-course) becomes the west workspace root. Inside it, a second folder also called zephyr-esp32s3-course contains the manifest (west.yml) and all course material. The bootstrap script creates a Python virtual environment, installs west, initializes the workspace using west init -l zephyr-esp32s3-course, downloads Zephyr and its modules into the workspace, and installs the Zephyr SDK. This structure means students can simply clone the repo, run the bootstrap script, and have a full Zephyr environment created automatically.
 
-Inside zephyr-esp32s3-course, the apps/ directory is the main home for the examples. Each app lives in its own subfolder, for example apps/welcome/, with the conventional Zephyr structure: CMakeLists.txt, prj.conf, and src/main.c (plus any extra source files). Device tree overlays or app-specific board tweaks sit in apps/<app-name>/boards/ (as we have with apps/welcome/boards/esp32s3_devkitc.overlay).
+Because the outer and inner folders share a name, it helps to know which is which:
+
+```text
+zephyr-esp32s3-course/            <- the folder git clone creates (workspace root)
+├── .venv/                        <- Python virtual environment (activate from here)
+├── .west/
+├── zephyr/                       <- Zephyr source, downloaded by bootstrap
+├── modules/                      <- Zephyr modules, downloaded by bootstrap
+├── scripts/                      <- bootstrap.sh / bootstrap.ps1
+└── zephyr-esp32s3-course/        <- manifest and course material (build from here)
+    ├── west.yml
+    ├── apps/
+    └── scripts/                  <- build.py
+```
+
+Inside the inner zephyr-esp32s3-course, the apps/ directory is the main home for the examples. Each app lives in its own subfolder, for example apps/welcome/, with the conventional Zephyr structure: CMakeLists.txt, prj.conf, and src/main.c (plus any extra source files). Device tree overlays or app-specific board tweaks sit in apps/<app-name>/boards/ (as we have with apps/welcome/boards/esp32s3_devkitc.overlay).
+
+## Prerequisites
+
+Bootstrap installs the Python packages and the Zephyr SDK, but it needs these host tools to be installed first. Zephyr v4.4 needs **Python 3.12 or newer**, **CMake 3.20.5 or newer**, and the **devicetree compiler (dtc) 1.4.6 or newer**.
+
+### Ubuntu / Debian
+
+```bash
+sudo apt install --no-install-recommends git cmake ninja-build gperf \
+  device-tree-compiler wget python3-dev python3-venv python3-tk xz-utils file
+```
+
+Check that `python3 --version` reports 3.12 or newer. Older Ubuntu releases ship an older Python, so you may need to install a newer one.
+
+### macOS
+
+```bash
+brew install cmake ninja gperf python3 dtc wget
+```
+
+### Windows
+
+```powershell
+winget install Kitware.CMake Ninja-build.Ninja oss-winget.gperf Python.Python.3.12 Git.Git oss-winget.dtc 7zip.7zip
+```
+
+Close the terminal and open a new PowerShell window afterwards so the new tools are on your `PATH`. Bootstrap needs **7-Zip** to install the SDK. It looks in `C:\Program Files\7-Zip` if `7z` is not on your `PATH`.
 
 ## First-Time Setup (Required Once)
 
@@ -29,7 +62,7 @@ Clone the repo and run the bootstrap script.
 ## Linux / macOS
 
 ```bash
-git clone https://github.com/johnosbb/zephyr-esp32s3-course.git
+git clone -b zephyr-v4.4 https://github.com/johnosbb/zephyr-esp32s3-course.git
 cd zephyr-esp32s3-course
 ./scripts/bootstrap.sh
 ```
@@ -37,7 +70,7 @@ cd zephyr-esp32s3-course
 ## Windows (PowerShell)
 
 ```powershell
-git clone https://github.com/johnosbb/zephyr-esp32s3-course.git
+git clone -b zephyr-v4.4 https://github.com/johnosbb/zephyr-esp32s3-course.git
 cd zephyr-esp32s3-course
 .\scripts\bootstrap.ps1
 ```
@@ -47,105 +80,51 @@ cd zephyr-esp32s3-course
 - Creates a Python virtual environment (`.venv`)
 - Installs **west**
 - Initializes west using this repo as the manifest
-- Downloads Zephyr + required modules (`west update`)
-- Checks for the **Zephyr SDK**
-- If the SDK is missing, it prints clear instructions on how to install it  
-  (no admin rights required if installed in your home directory)
+- Downloads Zephyr + required modules (`west update`) and the Espressif binary blobs
+- Installs the Python packages Zephyr needs, plus `imgtool` and `smpmgr` for the OTA demos
+- Installs the **Zephyr SDK 1.0.1** (ESP32-S3 toolchain only) into your home directory, as `zephyr-sdk-1.0.1`, if it is not already there. No admin rights are needed.
 
-You can build and flash apps in the same terminal immediately after bootstrap completes.
+The first run downloads several hundred MB and can take a while. Running it again skips the SDK if it is already installed.
 
----
-
-## Installing the Zephyr SDK (Only If Requested)
-
-If the bootstrap script cannot find the SDK, it prints instructions.
-
-Choose one of the installation methods below.
+On Windows, the venv is still active when bootstrap finishes, so you can skip the activation step and go straight to building in the same terminal. On Linux/macOS, the script runs in its own shell, so activate the venv first, as described in [Everyday Usage](#everyday-usage-after-the-first-setup).
 
 ---
 
-### Linux x86_64: Install Zephyr SDK with wget (recommended)
+## The Zephyr SDK
 
-The course examples assume the **Zephyr SDK** is installed in your home directory.
+You don't need to install the SDK by hand: bootstrap does it, and `scripts/build.py` finds it.
+
+**Do not set `ZEPHYR_SDK_INSTALL_DIR` permanently** (in `.bashrc`, or with `setx` on Windows). Older instructions, and the v4.0 track, told you to do this. If the variable points at a different SDK, such as 0.17.x from the v4.0 track, `build.py` notices and switches to SDK 1.0.1 for you, so it does no harm when building with `build.py`.
+
+If you run `west build` by hand instead of `build.py`, point that terminal at SDK 1.0.1 first:
 
 ```bash
-# Choose the SDK version you want to use (must be compatible with the Zephyr version in west.yml)
-SDK_VERSION=0.17.0
+# Linux / macOS
+export ZEPHYR_SDK_INSTALL_DIR="$HOME/zephyr-sdk-1.0.1"
 ```
-
-### Download the SDK archive for Linux x86_64
-
-```bash
-wget "https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${SDK_VERSION}/zephyr-sdk-${SDK_VERSION}_linux-x86_64.tar.xz"
-````
-
-### Extract and move into your home directory
-
-```bash
-tar xf "zephyr-sdk-${SDK_VERSION}_linux-x86_64.tar.xz"
-mv "zephyr-sdk-${SDK_VERSION}" "$HOME/zephyr-sdk"
-```
-
-### Run SDK setup script 
-
-**Note**: no sudo needed for a user-local install
-
-```bash
-"$HOME/zephyr-sdk/setup.sh"
-```
-
-### Tell Zephyr to use this SDK (for this terminal session)
-
-```bash
-export ZEPHYR_TOOLCHAIN_VARIANT=zephyr
-export ZEPHYR_SDK_INSTALL_DIR="$HOME/zephyr-sdk"
-```
-
-Or more permanently place these in your .bashrc file
-
-```bash
-echo 'export ZEPHYR_TOOLCHAIN_VARIANT=zephyr' >> "$HOME/.bashrc"
-echo 'export ZEPHYR_SDK_INSTALL_DIR="$HOME/zephyr-sdk"' >> "$HOME/.bashrc"
-```
-
-Then reload your shell configuration in the current terminal:
-
-```bash
-source "$HOME/.bashrc"
-```
-
-You can verify they are set with:
-
-```bash
-echo "$ZEPHYR_TOOLCHAIN_VARIANT"
-echo "$ZEPHYR_SDK_INSTALL_DIR"
-```
-
-
-### Windows — Standard Install
-
-1. Download the Windows SDK installer (`.exe`) from:
-   https://github.com/zephyrproject-rtos/sdk-ng/releases
-
-2. Run the installer. The default path usually looks like:
 
 ```powershell
-C:\zephyr-sdk-0.17.4
+# Windows (PowerShell)
+$env:ZEPHYR_SDK_INSTALL_DIR = "$HOME\zephyr-sdk-1.0.1"
 ```
 
-3. Set environment variables:
+If the SDK install failed during bootstrap, fix the cause (on Windows, usually missing 7-Zip) and rerun bootstrap, or install it directly with the venv active and from the workspace root:
+
+```bash
+# Linux / macOS
+west sdk install --version 1.0.1 -d "$HOME/zephyr-sdk-1.0.1" -t xtensa-espressif_esp32s3_zephyr-elf
+```
 
 ```powershell
-setx ZEPHYR_TOOLCHAIN_VARIANT zephyr
-setx ZEPHYR_SDK_INSTALL_DIR "C:\zephyr-sdk-0.17.4"
+# Windows (PowerShell)
+west sdk install --version 1.0.1 -d "$HOME\zephyr-sdk-1.0.1" -t xtensa-espressif_esp32s3_zephyr-elf
 ```
 
-4. Close PowerShell and open a **new** PowerShell window so the variables take effect.
-
+---
 
 ## Everyday Usage (After the First Setup)
 
-Whenever you open a new terminal, activate the environment first.
+Whenever you open a new terminal, activate the environment first. Run these from the folder that contains `zephyr-esp32s3-course` (the folder you cloned into).
 
 ### Linux / macOS Activating the Environment
 
@@ -161,26 +140,29 @@ cd zephyr-esp32s3-course
 .\.venv\Scripts\Activate.ps1
 ```
 
-You can now build any course application:
+You can now build any course application. Builds run from the inner zephyr-esp32s3-course folder, so change into it first:
 
+```bash
+cd zephyr-esp32s3-course
+```
 
 ### Linux / macOS Building
 
 ```bash
-# This should be run from: zephyr-esp32s3-course\zephyr-esp32s3-course
+# This should be run from: zephyr-esp32s3-course/zephyr-esp32s3-course
 python scripts/build.py --app welcome --clean --flash
 ```
 
 We can also build with the '--monitor' option and this will allow us connect to the board after it reboots with the newly flashed software.
 
 ```bash
-python scripts/build.py --app welcome --flash --monitor --port /dev/ttyACM0
+python scripts/build.py --app welcome --clean --flash --monitor --port /dev/ttyACM0
 ```
 
 
 ### Windows (PowerShell) Building
 
-For Windows this should be run from: c:\zephyr-esp32s3-course\zephyr-esp32s3-course
+For Windows this should be run from: zephyr-esp32s3-course\zephyr-esp32s3-course
 
 ```powershell
 python scripts/build.py --app welcome --clean --flash
@@ -202,6 +184,7 @@ Only run the bootstrap script again if:
 - You deleted the `.venv` folder
 - You checked out the repo in a fresh location
 - You intentionally want to download Zephyr modules again
+- The SDK install failed during the first run
 
 For normal use, **do not** rerun bootstrap.
 
@@ -209,27 +192,13 @@ For normal use, **do not** rerun bootstrap.
 
 ## Quick Environment Checks
 
-After activating your environment, you can verify everything is set up:
-
-## Linux / macOS
+After activating your environment, you can verify everything is set up. These commands work on Linux, macOS and Windows:
 
 ```bash
 west --version
-echo $ZEPHYR_TOOLCHAIN_VARIANT
-echo $ZEPHYR_SDK_INSTALL_DIR
+west sdk list
 ```
 
-## Windows (PowerShell)
+`west --version` should print a west version. `west sdk list` should include an entry for **1.0.1** whose toolchains include `xtensa-espressif_esp32s3_zephyr-elf`. It may also list other SDKs, such as 0.17.x if you have set up the v4.0 track too; that is fine.
 
-```powershell
-west --version
-echo $env:ZEPHYR_TOOLCHAIN_VARIANT
-echo $env:ZEPHYR_SDK_INSTALL_DIR
-```
-
-If all three show meaningful values, your environment is ready.
-
----
-For the full zephyr course with video instruction please follow this [link](https://www.udemy.com/course/zephyr-rtos-in-practice/?referralCode=0556AD4263382B85DA28)
-
-[youtube](https://www.youtube.com/watch?v=uzHDM-o6YBw)
+If both look right, your environment is ready.

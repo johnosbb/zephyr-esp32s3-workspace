@@ -13,7 +13,7 @@
     status = "okay";
 
     ssd1306_oled: ssd1306@3c {
-        compatible = "solomon,ssd1306fb";
+        compatible = "solomon,ssd1306";
         reg = <0x3c>;
         width = <128>;
         height = <64>;
@@ -32,4 +32,8 @@
         reg = <0x44>;
         repeatability = <2>; /* 0=low,1=med,2=high repeatability */
     };
+};
+
+&flash0 {
+	reg = <0x0 DT_SIZE_M(16)>;
 };

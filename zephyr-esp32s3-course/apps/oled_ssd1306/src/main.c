@@ -6,6 +6,21 @@
 
 LOG_MODULE_REGISTER(oled_demo, LOG_LEVEL_INF);
 
+/*
+ * Catch overlay mistakes here, with a readable message, instead of at link time.
+ * A misconfigured devicetree otherwise shows up as "undefined reference to
+ * __device_dts_ord_<N>", which means the node is present in the devicetree but
+ * no driver ever instantiated a device for it.
+ */
+#if !DT_HAS_CHOSEN(zephyr_display)
+#error "No zephyr,display chosen node. Check that boards/esp32s3_devkitc.overlay is being applied."
+#elif !DT_NODE_HAS_STATUS(DT_CHOSEN(zephyr_display), okay)
+#error "The zephyr,display node is disabled. It and its parent &i2c0 both need status = okay."
+#elif !DT_NODE_HAS_COMPAT(DT_CHOSEN(zephyr_display), solomon_ssd1306fb) && \
+	!DT_NODE_HAS_COMPAT(DT_CHOSEN(zephyr_display), solomon_ssd1306)
+#error "zephyr,display is not an SSD1306 node. Use compatible = \"solomon,ssd1306fb\" on Zephyr v4.0, or \"solomon,ssd1306\" on Zephyr v4.4 (the binding was renamed)."
+#endif
+
 /* Fetch the display chosen in the overlay (zephyr,display = &ssd1306_oled). */
 static const struct device *const display = DEVICE_DT_GET(DT_CHOSEN(zephyr_display));
 

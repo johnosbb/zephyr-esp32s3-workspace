@@ -107,6 +107,7 @@ int main(void)
         LOG_ERR("Failed to enable button interrupt");
         return 0;
     }
+
     LOG_INF("Button demo ready; press the button to toggle the LED.");
 
     while (1)

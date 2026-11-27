@@ -51,12 +51,12 @@ static void apply_state(enum servo_state new_state)
     case SERVO_RIGHT:
         set_servo_pulse(SERVO_PULSE_RIGHT);
         gpio_pin_set_dt(&led, 1);
-        LOG_INF("Servo: right (%u us)", SERVO_PULSE_RIGHT / 1000U);
+        LOG_INF("Servo: right (%u us)", (unsigned int)(SERVO_PULSE_RIGHT / 1000U));
         break;
     case SERVO_LEFT:
         set_servo_pulse(SERVO_PULSE_LEFT);
         gpio_pin_set_dt(&led, 1);
-        LOG_INF("Servo: left (%u us)", SERVO_PULSE_LEFT / 1000U);
+        LOG_INF("Servo: left (%u us)", (unsigned int)(SERVO_PULSE_LEFT / 1000U));
         break;
     case SERVO_OFF:
     default:

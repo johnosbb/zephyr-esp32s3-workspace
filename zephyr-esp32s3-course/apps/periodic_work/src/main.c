@@ -42,6 +42,13 @@ static void pulse_led(const struct gpio_dt_spec *led, uint32_t on_ms)
     gpio_pin_set_dt(led, 0);
 }
 
+/*
+ * The work handlers run on the system workqueue, so unlike the timer callbacks
+ * they may sleep/block. The sleeps here are short and nothing else in this demo
+ * uses the system workqueue, so it is fine. For genuinely long-running work, use
+ * a dedicated workqueue (K_WORK_QUEUE_DEFINE) to avoid stalling the shared system
+ * queue. We will see this in later examples.
+ */
 static void fast_work_handler(struct k_work *work)
 {
     ARG_UNUSED(work);
