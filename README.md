@@ -29,16 +29,16 @@ Clone the repo and run the bootstrap script.
 ## Linux / macOS
 
 ```bash
-git clone https://github.com/johnosbb/zephyr-esp32s3-course.git
-cd zephyr-esp32s3-course
+git clone https://github.com/johnosbb/zephyr-esp32s3-workspace.git
+cd zephyr-esp32s3-workspace
 ./scripts/bootstrap.sh
 ```
 
 ## Windows (PowerShell)
 
 ```powershell
-git clone https://github.com/johnosbb/zephyr-esp32s3-course.git
-cd zephyr-esp32s3-course
+git clone https://github.com/johnosbb/zephyr-esp32s3-workspace.git
+cd zephyr-esp32s3-workspace
 .\scripts\bootstrap.ps1
 ```
 
@@ -150,14 +150,14 @@ Whenever you open a new terminal, activate the environment first.
 ### Linux / macOS Activating the Environment
 
 ```bash
-cd zephyr-esp32s3-course
+cd zephyr-esp32s3-workspace
 source .venv/bin/activate
 ```
 
 ### Windows (PowerShell) Activating the Environment
 
 ```powershell
-cd zephyr-esp32s3-course
+cd zephyr-esp32s3-workspace
 .\.venv\Scripts\Activate.ps1
 ```
 
@@ -167,7 +167,7 @@ You can now build any course application:
 ### Linux / macOS Building
 
 ```bash
-# This should be run from: zephyr-esp32s3-course\zephyr-esp32s3-course
+# This should be run from: zephyr-esp32s3-workspace\zephyr-esp32s3-course
 python scripts/build.py --app welcome --clean --flash
 ```
 
@@ -180,7 +180,7 @@ python scripts/build.py --app welcome --flash --monitor --port /dev/ttyACM0
 
 ### Windows (PowerShell) Building
 
-For Windows this should be run from: c:\zephyr-esp32s3-course\zephyr-esp32s3-course
+For Windows this should be run from: zephyr-esp32s3-workspace\zephyr-esp32s3-course
 
 ```powershell
 python scripts/build.py --app welcome --clean --flash
