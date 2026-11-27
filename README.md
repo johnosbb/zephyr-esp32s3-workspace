@@ -9,12 +9,12 @@ The setup is designed so that students can get started with minimal effort.
 
 ## Overview of the Environment
 
-The repo you clone (zephyr-esp32s3-course) becomes the west workspace root. Inside it, a second folder also called zephyr-esp32s3-course contains the manifest (west.yml) and all course material. The bootstrap script creates a Python virtual environment, installs west, initializes the workspace using west init -l zephyr-esp32s3-course, downloads Zephyr and its modules into the workspace, and installs the Zephyr SDK. This structure means students can simply clone the repo, run the bootstrap script, and have a full Zephyr environment created automatically.
+The repo you clone (zephyr-esp32s3-workspace) becomes the west workspace root. Inside it, the zephyr-esp32s3-course folder contains the manifest (west.yml) and all course material. The bootstrap script creates a Python virtual environment, installs west, initializes the workspace using west init -l zephyr-esp32s3-course, downloads Zephyr and its modules into the workspace, and installs the Zephyr SDK. This structure means students can simply clone the repo, run the bootstrap script, and have a full Zephyr environment created automatically.
 
-Because the outer and inner folders share a name, it helps to know which is which:
+It helps to know which folder is which:
 
 ```text
-zephyr-esp32s3-course/            <- the folder git clone creates (workspace root)
+zephyr-esp32s3-workspace/         <- the folder git clone creates (workspace root)
 ├── .venv/                        <- Python virtual environment (activate from here)
 ├── .west/
 ├── zephyr/                       <- Zephyr source, downloaded by bootstrap
@@ -26,7 +26,7 @@ zephyr-esp32s3-course/            <- the folder git clone creates (workspace roo
     └── scripts/                  <- build.py
 ```
 
-Inside the inner zephyr-esp32s3-course, the apps/ directory is the main home for the examples. Each app lives in its own subfolder, for example apps/welcome/, with the conventional Zephyr structure: CMakeLists.txt, prj.conf, and src/main.c (plus any extra source files). Device tree overlays or app-specific board tweaks sit in apps/<app-name>/boards/ (as we have with apps/welcome/boards/esp32s3_devkitc.overlay).
+Inside zephyr-esp32s3-course, the apps/ directory is the main home for the examples. Each app lives in its own subfolder, for example apps/welcome/, with the conventional Zephyr structure: CMakeLists.txt, prj.conf, and src/main.c (plus any extra source files). Device tree overlays or app-specific board tweaks sit in apps/<app-name>/boards/ (as we have with apps/welcome/boards/esp32s3_devkitc.overlay).
 
 ## Prerequisites
 
@@ -62,16 +62,16 @@ Clone the repo and run the bootstrap script.
 ## Linux / macOS
 
 ```bash
-git clone -b zephyr-v4.4 https://github.com/johnosbb/zephyr-esp32s3-course.git
-cd zephyr-esp32s3-course
+git clone -b zephyr-v4.4 https://github.com/johnosbb/zephyr-esp32s3-workspace.git
+cd zephyr-esp32s3-workspace
 ./scripts/bootstrap.sh
 ```
 
 ## Windows (PowerShell)
 
 ```powershell
-git clone -b zephyr-v4.4 https://github.com/johnosbb/zephyr-esp32s3-course.git
-cd zephyr-esp32s3-course
+git clone -b zephyr-v4.4 https://github.com/johnosbb/zephyr-esp32s3-workspace.git
+cd zephyr-esp32s3-workspace
 .\scripts\bootstrap.ps1
 ```
 
@@ -124,23 +124,23 @@ west sdk install --version 1.0.1 -d "$HOME\zephyr-sdk-1.0.1" -t xtensa-espressif
 
 ## Everyday Usage (After the First Setup)
 
-Whenever you open a new terminal, activate the environment first. Run these from the folder that contains `zephyr-esp32s3-course` (the folder you cloned into).
+Whenever you open a new terminal, activate the environment first. Run these from the folder that contains `zephyr-esp32s3-workspace` (the folder you cloned into).
 
 ### Linux / macOS Activating the Environment
 
 ```bash
-cd zephyr-esp32s3-course
+cd zephyr-esp32s3-workspace
 source .venv/bin/activate
 ```
 
 ### Windows (PowerShell) Activating the Environment
 
 ```powershell
-cd zephyr-esp32s3-course
+cd zephyr-esp32s3-workspace
 .\.venv\Scripts\Activate.ps1
 ```
 
-You can now build any course application. Builds run from the inner zephyr-esp32s3-course folder, so change into it first:
+You can now build any course application. Builds run from the zephyr-esp32s3-course folder inside it, so change into it first:
 
 ```bash
 cd zephyr-esp32s3-course
@@ -149,7 +149,7 @@ cd zephyr-esp32s3-course
 ### Linux / macOS Building
 
 ```bash
-# This should be run from: zephyr-esp32s3-course/zephyr-esp32s3-course
+# This should be run from: zephyr-esp32s3-workspace/zephyr-esp32s3-course
 python scripts/build.py --app welcome --clean --flash
 ```
 
@@ -162,7 +162,7 @@ python scripts/build.py --app welcome --clean --flash --monitor --port /dev/ttyA
 
 ### Windows (PowerShell) Building
 
-For Windows this should be run from: zephyr-esp32s3-course\zephyr-esp32s3-course
+For Windows this should be run from: zephyr-esp32s3-workspace\zephyr-esp32s3-course
 
 ```powershell
 python scripts/build.py --app welcome --clean --flash
