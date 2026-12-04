@@ -266,4 +266,4 @@ if __name__ == "__main__":
 # python scripts/build.py --app welcome --flash --monitor --port /dev/ttyUSB0
 # python scripts\build.py --app welcome --flash --monitor --port COM12
 # python scripts/build.py --app welcome --flash --monitor --port /dev/ttyACM0
-# python scripts/build.py --app blinky --board esp32s3_course_board/esp32s3/procpu --board-root C:/zephyr-esp32s3-workspace-instructor/zephyr-esp32s3-course --clean --flash --port COM12 --monitor
+# python scripts/build.py --app blinky --board esp32s3_course_board/esp32s3/procpu --board-root . --clean --flash --port COM12 --monitor

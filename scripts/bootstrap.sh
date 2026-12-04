@@ -24,6 +24,9 @@ pip install imgtool smpmgr
 
 # --- Zephyr Python requirements ---
 pip install -r zephyr/scripts/requirements-base.txt
+# Twister test runner (Module 4 slide 7_1) and coverage tools (slide 8_2)
+pip install -r zephyr/scripts/requirements-build-test.txt -r zephyr/scripts/requirements-run-test.txt
+
 pip install pyelftools
 
 # --- Optional: Trace viewer dependency check (bt2) ---
