@@ -26,3 +26,7 @@
         prechargep = <0x22>;
     };
 };
+
+&flash0 {
+	reg = <0x0 DT_SIZE_M(16)>;
+};

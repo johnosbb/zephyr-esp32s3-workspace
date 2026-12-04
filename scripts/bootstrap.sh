@@ -15,12 +15,34 @@ pip install west
 west init -l zephyr-esp32s3-course
 west update
 west zephyr-export
+west blobs fetch hal_espressif
+
+# --- MCUboot image signing tool (needed for OTA demos) ---
+pip install imgtool smpmgr
 
 # --- Zephyr Python requirements ---
 # Zephyr tree will be at ./zephyr (inside this workspace) after west update
 pip install -r zephyr/scripts/requirements-base.txt
+# Twister test runner (Module 4 slide 7_1) and coverage tools (slide 8_2)
+pip install -r zephyr/scripts/requirements-build-test.txt -r zephyr/scripts/requirements-run-test.txt
 # requirements-build.txt is not present in all versions, so just ensure pyelftools exists
 pip install pyelftools
+
+# --- Optional: Trace viewer dependency check (bt2) ---
+if python -c "import importlib.util, sys; sys.exit(0 if importlib.util.find_spec('bt2') else 1)"; then
+  echo "Optional dependency bt2 found (Zephyr trace viewer ready)."
+else
+  cat <<'EOF'
+
+Note: Optional dependency 'bt2' (Babeltrace 2 Python bindings) is not installed.
+The Zephyr trace viewer script requires bt2:
+  python zephyr-esp32s3-course/scripts/zephyr_trace_viewer.py --trace <ctf_dir>
+
+On Ubuntu/WSL:
+  sudo apt install -y babeltrace2 python3-bt2
+
+EOF
+fi
 
 # --- Toolchain discovery: course assumes $HOME/zephyr-sdk ---
 SDK_DIR="${ZEPHYR_SDK_INSTALL_DIR:-"$HOME/zephyr-sdk"}"

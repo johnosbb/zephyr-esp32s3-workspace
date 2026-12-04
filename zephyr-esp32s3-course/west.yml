@@ -16,5 +16,9 @@ manifest:
           - cmsis
           - mbedtls
           - segger
+          - lvgl
+          - mcuboot
+          - zcbor
+          - tinycrypt
 
   group-filter: [-optional]

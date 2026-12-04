@@ -33,3 +33,7 @@
         repeatability = <2>; /* 0=low,1=med,2=high repeatability */
     };
 };
+
+&flash0 {
+	reg = <0x0 DT_SIZE_M(16)>;
+};
